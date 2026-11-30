@@ -26,8 +26,12 @@ def write_entry():
     check_entry(ENTRY_TEXT)
     directory = os.path.dirname(OUTPUT_PATH)
     os.makedirs(directory, exist_ok=True)
-    with open(OUTPUT_PATH, "w", encoding="utf-8", newline="") as handle:
+    # Write to a sibling temp file and rename it into place, so a crash
+    # mid-write can never leave a truncated entry.txt behind.
+    tmp_path = OUTPUT_PATH + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8", newline="") as handle:
         handle.write(ENTRY_TEXT)
+    os.replace(tmp_path, OUTPUT_PATH)
     # Read back so a truncated or corrupted write fails loudly here,
     # rather than silently producing an invalid entry for the judge.
     with open(OUTPUT_PATH, encoding="utf-8") as handle:
